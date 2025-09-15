@@ -1,35 +1,65 @@
-import { useState } from 'react'
-import reactLogo from './assets/react.svg'
-import viteLogo from '/vite.svg'
-import './App.css'
+import React, { useEffect, useState } from 'react';
+import Dashboard from './components/Dashboard.jsx';
+import { getAccountDetails, getLoanStatus, getUserTransactions } from './api.js';
 
-function App() {
-  const [count, setCount] = useState(0)
 
-  return (
-    <>
-      <div>
-        <a href="https://vite.dev" target="_blank">
-          <img src={viteLogo} className="logo" alt="Vite logo" />
-        </a>
-        <a href="https://react.dev" target="_blank">
-          <img src={reactLogo} className="logo react" alt="React logo" />
-        </a>
-      </div>
-      <h1>Vite + React</h1>
-      <div className="card">
-        <button onClick={() => setCount((count) => count + 1)}>
-          count is {count}
-        </button>
-        <p>
-          Edit <code>src/App.jsx</code> and save to test HMR
-        </p>
-      </div>
-      <p className="read-the-docs">
-        Click on the Vite and React logos to learn more
-      </p>
-    </>
-  )
+// Replace with real IDs from your MongoDB after seeding.
+const DEMO = {
+userId: '', // e.g. "66d9b..."
+accountId: '', // e.g. "66d9c..."
+loanId: '' // e.g. "66d9d..."
+};
+
+
+export default function App() {
+const [account, setAccount] = useState(null);
+const [loan, setLoan] = useState(null);
+const [txns, setTxns] = useState([]);
+const [error, setError] = useState('');
+
+
+useEffect(() => {
+async function run() {
+setError('');
+try {
+// Intentionally sequential requests (slow)
+if (DEMO.accountId) {
+const acc = await getAccountDetails(DEMO.accountId);
+setAccount(acc);
 }
+if (DEMO.loanId) {
+const loanStatus = await getLoanStatus(DEMO.loanId);
+setLoan(loanStatus);
+}
+if (DEMO.userId) {
+const allTx = await getUserTransactions(DEMO.userId);
+setTxns(allTx);
+}
+} catch (e) {
+setError(e.message || 'Something went wrong');
+}
+}
+run();
+}, []);
 
-export default App
+
+return (
+<div>
+{error && (
+<div style={{ background: '#fee', color: '#900', padding: 12 }}>Error: {error}</div>
+)}
+<Dashboard account={account} loanStatus={loan} transactions={txns} />
+
+
+<div style={{ padding: 24, opacity: 0.7 }}>
+<p>
+<strong>Note:</strong> This is the intentionally slow version. It fetches huge datasets,
+recomputes balances each time, and makes sequential API calls.
+</p>
+<p>
+After testing, we’ll optimize with caching, bulk endpoints, and parallel requests.
+</p>
+</div>
+</div>
+);
+}

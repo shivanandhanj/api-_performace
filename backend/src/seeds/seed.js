@@ -78,7 +78,7 @@ console.log('\nSeeding complete.');
 
 
 process.exit(0);
-}
+
 
 
 seed().catch((e) => {
